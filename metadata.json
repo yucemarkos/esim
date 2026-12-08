@@ -1,0 +1,6 @@
+{
+  "name": "YÜCE MARKOS",
+  "description": "Yetkili iletişim hizmetleri, güvenli TL ve Bitcoin bakiye yönetimi, çoklu tedarikçi fiyat motoru ve yapay zekâ destek platformu.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

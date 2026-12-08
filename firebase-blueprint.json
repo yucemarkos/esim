@@ -1,0 +1,198 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Public-safe user account ledger state without PII.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "role": { "type": "string", "enum": ["customer", "admin"] },
+        "balanceTry": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "suspended"] },
+        "lastTxId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "role", "balanceTry", "status", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated PII document for KVKK compliance.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "kvkkAccepted": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "kvkkAccepted", "updatedAt"]
+    },
+    "PlatformSettings": {
+      "title": "PlatformSettings",
+      "description": "Admin-managed payment details, WhatsApp contact, and dual profit margins.",
+      "type": "object",
+      "properties": {
+        "bankIban": { "type": "string", "minLength": 10, "maxLength": 64 },
+        "bankAccountHolder": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "bankName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "btcAddress": { "type": "string", "minLength": 20, "maxLength": 120 },
+        "btcNetwork": { "type": "string", "minLength": 3, "maxLength": 40 },
+        "requiredConfirmations": { "type": "integer" },
+        "whatsappNumber": { "type": "string", "minLength": 8, "maxLength": 24 },
+        "profitPercent": { "type": "number" },
+        "profitFixedTry": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["bankIban", "bankAccountHolder", "btcAddress", "btcNetwork", "requiredConfirmations", "whatsappNumber", "profitPercent", "profitFixedTry", "updatedAt"]
+    },
+    "Supplier": {
+      "title": "Supplier",
+      "description": "Authorized communication service provider entry for multi-supplier pricing.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "apiMode": { "type": "string", "enum": ["mock_reseller", "official_api"] },
+        "active": { "type": "boolean" },
+        "countryCode": { "type": "string", "minLength": 2, "maxLength": 8 },
+        "countryName": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "serviceType": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "costTry": { "type": "number" },
+        "availableCount": { "type": "integer" },
+        "latencyMs": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "apiMode", "active", "countryCode", "countryName", "serviceType", "costTry", "availableCount", "latencyMs", "updatedAt"]
+    },
+    "PaymentRequest": {
+      "title": "PaymentRequest",
+      "description": "Bank transfer or Bitcoin balance top-up notification awaiting admin or blockchain verification.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "method": { "type": "string", "enum": ["bank_transfer", "bitcoin"] },
+        "amountTry": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "senderName": { "type": "string", "maxLength": 120 },
+        "paymentNote": { "type": "string", "maxLength": 240 },
+        "receiptFileName": { "type": "string", "maxLength": 120 },
+        "btcAddress": { "type": "string", "maxLength": 120 },
+        "txHash": { "type": "string", "maxLength": 128 },
+        "confirmations": { "type": "integer" },
+        "requiredConfirmations": { "type": "integer" },
+        "reviewNote": { "type": "string", "maxLength": 240 },
+        "idempotencyKey": { "type": "string", "minLength": 6, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "method", "amountTry", "status", "idempotencyKey", "createdAt", "updatedAt"]
+    },
+    "BalanceTransaction": {
+      "title": "BalanceTransaction",
+      "description": "Immutable financial ledger record for balance top-ups, order spends, and refunds.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["topup", "spend", "refund", "admin_adjustment"] },
+        "amountTry": { "type": "number" },
+        "balanceBefore": { "type": "number" },
+        "balanceAfter": { "type": "number" },
+        "description": { "type": "string", "minLength": 2, "maxLength": 240 },
+        "referenceId": { "type": "string", "minLength": 2, "maxLength": 128 },
+        "idempotencyKey": { "type": "string", "minLength": 6, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "type", "amountTry", "balanceBefore", "balanceAfter", "description", "referenceId", "idempotencyKey", "createdAt"]
+    },
+    "ServiceOrder": {
+      "title": "ServiceOrder",
+      "description": "Authorized service order fulfilled through the optimal active supplier.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "supplierId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "supplierName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "countryName": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "serviceType": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "costTry": { "type": "number" },
+        "profitPercentApplied": { "type": "number" },
+        "profitFixedTryApplied": { "type": "number" },
+        "totalTry": { "type": "number" },
+        "assignedLabel": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "status": { "type": "string", "enum": ["active", "completed", "refunded", "blocked"] },
+        "idempotencyKey": { "type": "string", "minLength": 6, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "supplierId", "supplierName", "countryName", "serviceType", "costTry", "profitPercentApplied", "profitFixedTryApplied", "totalTry", "assignedLabel", "status", "idempotencyKey", "createdAt", "updatedAt"]
+    },
+    "SupportLog": {
+      "title": "SupportLog",
+      "description": "AI customer support conversation and Decisions API triage audit entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userMessage": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "assistantReply": { "type": "string", "minLength": 1, "maxLength": 2500 },
+        "category": { "type": "string", "maxLength": 64 },
+        "urgencyScore": { "type": "number" },
+        "escalatedToWhatsapp": { "type": "boolean" },
+        "policyBlocked": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "userMessage", "assistantReply", "category", "urgencyScore", "escalatedToWhatsapp", "policyBlocked", "createdAt"]
+    },
+    "SecurityLog": {
+      "title": "SecurityLog",
+      "description": "System security, double-spend guard, and compliance event log.",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "eventType": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "severity": { "type": "string", "enum": ["info", "warning", "critical"] },
+        "detail": { "type": "string", "minLength": 2, "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "eventType", "severity", "detail", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "User public-safe account and balance record."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Isolated user PII under KVKK rules."
+    },
+    "/platform_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/PlatformSettings" },
+      "description": "Global platform configuration editable by admin."
+    },
+    "/suppliers/{supplierId}": {
+      "schema": { "$ref": "#/entities/Supplier" },
+      "description": "Modular communication suppliers."
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/PaymentRequest" },
+      "description": "Customer balance top-up payment requests."
+    },
+    "/transactions/{txId}": {
+      "schema": { "$ref": "#/entities/BalanceTransaction" },
+      "description": "Immutable balance ledger records."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/ServiceOrder" },
+      "description": "Service orders placed against active suppliers."
+    },
+    "/support_logs/{logId}": {
+      "schema": { "$ref": "#/entities/SupportLog" },
+      "description": "AI customer support transcripts and Decisions API triage logs."
+    },
+    "/security_logs/{logId}": {
+      "schema": { "$ref": "#/entities/SecurityLog" },
+      "description": "Security and compliance audit logs."
+    }
+  }
+}

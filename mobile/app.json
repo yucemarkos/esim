@@ -1,0 +1,25 @@
+{
+  "expo": {
+    "name": "YÜCE MARKOS",
+    "slug": "yuce-markos",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "backgroundColor": "#FFFFFF"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.yucemarkos.app",
+      "infoPlist": {
+        "NSPhotoLibraryUsageDescription": "Ödeme dekontu yüklemek için galeri erişimi gereklidir."
+      }
+    },
+    "android": {
+      "package": "com.yucemarkos.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#1D4ED8"
+      }
+    }
+  }
+}
